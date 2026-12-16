@@ -9,6 +9,13 @@ Le password non finiscono mai in un file: expdp/impdp le chiedono e la finestra 
 
 **Avvio:** `java -jar DataPumpToolkit.jar`, oppure `avvia.sh` (Linux/Mac) o `Avvia.bat` (Windows). Il programma e' grafico: sul server serve `ssh -X`, quindi di solito conviene avviarlo dal tuo PC. Si collega da solo ai server via SSH.
 
+**Da GitHub** (il repo ha solo i sorgenti, il jar si costruisce in un attimo, anche sul server Oracle: usa da solo il JDK dentro `ORACLE_HOME`):
+
+    wget https://github.com/adamljouad/oracledp-toolkit/archive/refs/heads/main.zip -O oracledp-toolkit.zip
+    unzip oracledp-toolkit.zip && cd oracledp-toolkit-main
+    ./costruisci.sh          # crea DataPumpToolkit.jar
+    ./avvia.sh
+
 1. **Raccogli.** Scegli dove stanno i due database (questo computer o via SSH) e premi *Raccogli valori*. E' una lettura (solo `select`). `ORACLE_SID` e `ORACLE_HOME` si possono lasciare vuoti: si usano quelli gia' impostati.
 2. **Configura.** Controlla solo *Essenziale* (schemi, metodo) e *Connessioni*. Tutto il resto ha un valore gia' pronto. Premi *Genera kit*: nasce la cartella `lavoro/kit_<nome>/` con gli script numerati.
 3. **Esegui.** I passi sono gia' spuntati. Premi *Esegui selezionati* (li lancia il programma, uno alla volta) oppure *Esegui in autonomia sul server* (parte sul server e continua anche se chiudi il programma).
@@ -122,7 +129,7 @@ Un `ORA-01843 / ORA-39083` visto in un import precedente non e' stato diagnostic
 | `DataPumpToolkit.jar` | il programma (contiene anche gli script da generare e `raccogli_valori.sh`) |
 | `lavoro/` | valori, `config.env`, kit generati, `dpkit.properties` (host, utenti, SID: nessuna password) |
 | `script_bash/` | i tre script bash della versione 1, ancora funzionanti, con il modello del brogliaccio |
-| `sorgenti/` | codice Java; `./costruisci.sh` ricrea il jar (serve un JDK) |
+| `sorgenti/` | codice Java; `./costruisci.sh` ricrea il jar (cerca da solo il JDK: `JAVA_HOME`, `ORACLE_HOME/jdk`, `/etc/oratab`, PATH) |
 
 Il kit sui server finisce in `~/kit_<nome>/`. Le novita' di ogni versione sono in [CHANGELOG.md](CHANGELOG.md).
 

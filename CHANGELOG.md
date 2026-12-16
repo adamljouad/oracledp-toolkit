@@ -10,6 +10,7 @@ Tutto quello che e' cambiato, dalla piu' recente. Per come si usa il programma: 
 - Opzione `PULIZIA_AUTO` (default `yes`, in *Cosa portare*): `no` = non tocca mai niente.
 - Messaggio di conferma della sequenza autonoma riscritto (passi con conferma: DDL, grant, import extra).
 - README riscritto: l'uso e' in cima, c'e' la tabella dei passi, la sezione "Se qualcosa va storto" e la guida al metodo network. La cronologia e' in questo file.
+- `costruisci.sh` trova da solo il JDK: `JAVA_HOME`, poi `ORACLE_HOME/jdk` (quello che c'e' gia' sul server Oracle), poi la home letta da `/etc/oratab`, poi il PATH. Cosi' sul server basta `wget` del repo e `./costruisci.sh`.
 
 ## Novita' 3.5.2
 
