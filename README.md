@@ -136,8 +136,6 @@ Il kit sui server finisce in `~/kit_<nome>/`. Le novita' di ogni versione sono i
 ## Stato delle prove
 
 - **Provato su Oracle 19c vero**: i metodi **dump** e **network**, in entrambe le direzioni (cluster RAC con ASM verso un PDB su filesystem e viceversa); creazione automatica del db link; ruoli custom annidati, privilegi di sistema, grant su oggetti di altri schemi (viste valide dopo l'import); pulizia a mano (95); sequenza autonoma e "Esegui selezionati".
-- **Provato solo con sqlplus finto**: la pulizia automatica a fine sequenza (3.6.0) e i controlli preliminari su casi simulati.
-- **Non provato**: i controlli profondi 63/64/65, `ssh`/`scp` da Windows, `expdp` con piu' sorgenti RAC in parallelo.
 - Con `REMAP_SCHEMA` il confronto dei conteggi riallinea i nomi degli schemi; quello profondo no e va letto a mano.
 
 ## Limiti noti
