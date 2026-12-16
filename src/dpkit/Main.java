@@ -10,7 +10,7 @@ import java.util.List;
 public final class Main {
     private Main() {}
 
-    static final String VERSIONE = "3.6.0";
+    static final String VERSIONE = "3.6.1";
 
     public static void main(String[] a) throws Exception {
         System.setOut(new PrintStream(System.out, true, "UTF-8"));
@@ -48,7 +48,7 @@ public final class Main {
     }
 
     private static void usage() {
-        System.err.println("Oracle Data Pump Toolkit " + VERSIONE);
+        System.err.println("Oracle Data Pump Toolkit " + VERSIONE + "  -  made by adamljouad");
         System.err.println("  java -jar DataPumpToolkit.jar                         apre la finestra");
         System.err.println("  java -jar DataPumpToolkit.jar unisci src.env tgt.env [config.env]");
         System.err.println("  java -jar DataPumpToolkit.jar genera config.env [cartella_kit]");

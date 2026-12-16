@@ -451,7 +451,7 @@ final class Gui {
             bar.setOpaque(true); bar.setBackground(Theme.SURFACE);
             bar.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Theme.BORDER),
                 BorderFactory.createEmptyBorder(0, 20, 0, 14)));
-            JLabel brand = new JLabel("<html><b style='font-size:14px'>Data Pump</b> <span style='color:#64748b'>Toolkit " + Main.VERSIONE + "</span></html>");
+            JLabel brand = new JLabel("<html><b style='font-size:14px'>Data Pump</b> <span style='color:#64748b'>Toolkit " + Main.VERSIONE + "</span> <span style='color:#5a5a5a'>&nbsp;&middot;&nbsp; made by adamljouad</span></html>");
             brand.putClientProperty("dpkit.raw", Boolean.TRUE);
             brand.setFont(Theme.font(13f, Font.PLAIN)); brand.setForeground(Theme.TEXT);
             JPanel row = new JPanel(new FlowLayout(FlowLayout.LEFT, 2, 0));
@@ -724,6 +724,7 @@ final class Gui {
                 + "<p><b>Quale metodo scegliere?</b> <i>Con file dump</i> per database grandi o reti lente. "
                 + "<i>Diretto via db link</i> per database piccoli o medi: niente file, meno passi.</p>"
                 + "<p style='color:#666'>I passi che modificano qualcosa chiedono conferma. Se ti blocchi, apri la <i>Console</i>.</p>"
+                + "<p style='color:#8b8b8b'>made by adamljouad</p>"
                 + "</body></html>";
             javax.swing.JEditorPane ep = new javax.swing.JEditorPane("text/html", h);
             ep.setEditable(false); ep.setOpaque(false);

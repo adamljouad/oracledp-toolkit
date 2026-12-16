@@ -378,6 +378,7 @@ public final class Generator {
         // ================================================================ LEGGIMI
         StringBuilder l = new StringBuilder();
         l.append("# Kit Data Pump: ").append(dump).append("\n\n");
+        l.append("_made by adamljouad_\n\n");
         l.append("Generato il ").append(new SimpleDateFormat("yyyy-MM-dd HH:mm").format(new Date())).append(" da ").append(cfgName)
          .append(". Metodo: **").append(metodo).append("**. Schemi: ").append(app).append(".\n");
         if (!rsch.isEmpty()) l.append("Remap schema: ").append(rsch).append(". Schemi sul target: ").append(tgtSchemas).append(".\n");
