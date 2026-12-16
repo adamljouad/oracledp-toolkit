@@ -8,7 +8,7 @@ ok() { echo "DPKIT_CHK;OK;$1"; }; ko() { echo "DPKIT_CHK;KO;$1"; }; inf() { echo
 METODO="__METODO__"
 # spazio libero in MB del filesystem che contiene $1 (risale alla prima cartella esistente)
 free_mb() { local p="$1"; while [ -n "$p" ] && [ ! -d "$p" ]; do p="$(dirname "$p")"; done; df -Pm "$p" 2>/dev/null | awk 'NR==2{print $4}'; }
-q() { sqlplus -s / as sysdba <<SQL | tr -d ' \r' | sed '/^$/d'
+q() { sqlplus -s / as sysdba <<SQL | tr -d ' \t\r' | sed '/^$/d'
 set heading off feedback off pagesize 0 verify off
 $1
 SQL

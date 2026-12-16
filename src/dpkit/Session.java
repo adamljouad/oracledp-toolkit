@@ -229,7 +229,11 @@ public final class Session {
             ui.log("Non riesco a scrivere lo script di avvio: " + e.getMessage() + "\n");
             return false;
         }
-        if (!c.ssh) return true;
+        if (!c.ssh) {
+            // target = questo computer: la sequenza autonoma parte dal sorgente e cerca il kit in ~/<kit> sul target via ssh
+            if ("TGT".equals(side)) copyToHome(kitDir, kitName);
+            return true;
+        }
         ui.log("Copio il kit su " + c.target() + ":" + kitName + " ...\n");
         if (run(c.sshCmd(false, "mkdir -p " + kitName), null) != 0) return false;
         List<String> files = new ArrayList<String>();
@@ -246,6 +250,31 @@ public final class Session {
         if (run(c.sshCmd(false, "mkdir -p " + kitName + "/.upd"), null) != 0) return false;
         if (run(c.scpUp(files, kitName + "/.upd"), kitDir) != 0) return false;
         return run(c.sshCmd(false, "cd " + kitName + " && mv -f .upd/* . && chmod +x *.sh"), null) == 0;
+    }
+
+
+    /** Con il target locale copia il kit (script e wrapper del target) in ~/<kit>, dove lo cerca la sequenza autonoma del sorgente. */
+    private void copyToHome(File kitDir, String kitName) {
+        try {
+            File dest = new File(System.getProperty("user.home"), kitName);
+            if (dest.getCanonicalFile().equals(kitDir.getCanonicalFile())) return;
+            if (!dest.isDirectory() && !dest.mkdirs()) { ui.log("Non riesco a creare " + dest + ".\n"); return; }
+            File[] all = kitDir.listFiles();
+            if (all == null) return;
+            for (File f : all) {
+                String n = f.getName();
+                if (!f.isFile()) continue;
+                if (n.startsWith("conta_") || n.startsWith("invalidi_") || n.startsWith("struttura_") || n.startsWith("hash_") || n.startsWith("log_") || n.startsWith("bg_")
+                    || n.equals("stato_passi.txt") || n.equals("pipe_attivo.txt") || n.startsWith("pipe.")) continue;
+                if (n.startsWith("_run_") && !n.equals(wrapperName("TGT"))) continue;
+                File d = new File(dest, n);
+                java.nio.file.Files.copy(f.toPath(), d.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                if (n.endsWith(".sh")) d.setExecutable(true, false);
+            }
+            ui.log("Kit del target copiato anche in " + dest + " (la sequenza autonoma lo cerca li').\n");
+        } catch (IOException e) {
+            ui.log("Copia del kit in ~/" + kitName + " non riuscita: " + e.getMessage() + "\n");
+        }
     }
 
     public int runStep(Conn c, String side, File kitDir, String kitName, String file) {

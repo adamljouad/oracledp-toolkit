@@ -55,8 +55,8 @@ case "$1" in
     if [ -n "$TH" ]; then
       if ssh $SSHO "$SU@$TH" true 2>/tmp/dpkit_chk.err; then
         ok "ssh $SU@$TH senza password: funziona"
-        ssh $SSHO "$SU@$TH" "test -f '$KIT'/_pw.sh && test -f '$KIT'/_run_tgt.sh" && ok "target: kit presente in ~/$KIT" || ko "target: kit non trovato in ~/$KIT (copia del kit non riuscita?)"
-        ssh $SSHO "$SU@$TH" "bash '$KIT'/_run_tgt.sh bash -c 'test -x \"\$ORACLE_HOME/bin/impdp\"'" && ok "target: impdp trovato in ORACLE_HOME" || ko "target: impdp non trovato (ORACLE_HOME/ORACLE_SID giusti?)"
+        ssh $SSHO "$SU@$TH" "test -f '$KIT'/_pw.sh && test -f '$KIT'/_run_tgt.sh" && ok "target: kit presente in ~/$KIT" || ko "target: kit non trovato in ~/$KIT sul server $TH (copia del kit non riuscita, oppure il target configurato nella scheda 1 non e' $TH: ricontrolla host e utente SSH del target)"
+        ssh $SSHO "$SU@$TH" "bash '$KIT'/_run_tgt.sh bash -c 'test -x \"\$ORACLE_HOME/bin/impdp\"'" && ok "target: impdp trovato in ORACLE_HOME" || ko "target: impdp non trovato (se manca anche il kit e' la stessa causa; altrimenti ORACLE_HOME/ORACLE_SID giusti?)"
       else
         ko "ssh $SU@$TH non riuscito: $(tr '\n' ' ' < /tmp/dpkit_chk.err | cut -c1-160). Prova: ssh -o BatchMode=yes $SU@$TH true  (chiave cambiata: ssh-keygen -R $TH; password richiesta: ssh-copy-id $SU@$TH)"
       fi
