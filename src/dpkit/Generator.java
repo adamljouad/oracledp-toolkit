@@ -146,6 +146,7 @@ public final class Generator {
         String content = g(C, "CONTENT", "all");
         String incExtra = g(C, "INCLUDE_EXTRA", "yes");
         String incDdl = g(C, "INCLUDE_DDL", "yes");
+        String pulAuto = g(C, "PULIZIA_AUTO", "yes");
         String rolesScope = g(C, "ROLES_SCOPE", "utenti");
         String tea = g(C, "TABLE_EXISTS_ACTION", "skip");
         String disarch = g(C, "DISABLE_ARCHIVE_LOGGING", "no");
@@ -318,6 +319,7 @@ public final class Generator {
         T.put("__EXPOPTS__", joinOpts(expo)); T.put("__EXTOPTS__", joinOpts(exto)); T.put("__EXTPAR__", xp.toString().trim()); T.put("__IMPOPTS__", joinOpts(impo));
         T.put("__COPYDUMPS__", metodo.equals("dump") ? "__DUMP___*.dmp extra___DUMP__.dmp".replace("__DUMP__", dump) : "");
         T.put("__COPYFILES__", ddlOn ? " ddl___DUMP___*.sql".replace("___DUMP___", "_" + dump + "_") : "");
+        T.put("__PULIZIA_AUTO__", pulAuto.equals("no") ? "no" : "si");
         T.put("__ROLESECT__", ddlOn ? ROLESECT : "");
         T.put("__ROLEFILT__", roleFilter(schemaIn, rolesScope));
         T.put("__SCNBLOCK__", scnBlock); T.put("__TS_BLOCKS__", tsBlocks); T.put("__DROPS__", dr.toString());
@@ -332,7 +334,7 @@ public final class Generator {
             vt.put("__RM_LABEL__", "TARGET"); vt.put("__RM_PATH__", T.get("__TGT_DP_PATH__")); vt.put("__RM_DIR__", T.get("__TGT_DP_DIR__"));
             vs.put("__RM_EXTRA__", "");
             vt.put("__RM_EXTRA__", metodo.equals("network")
-                ? "echo\nread -r -p \"Elimino il db link pubblico " + dblink + " (contiene la password dell'utente sul sorgente)? [s/N] \" r\nif [ \"$r\" = \"s\" ]; then\nsqlplus -s / as sysdba <<SQL\nset feedback on\ndrop public database link " + dblink + ";\nSQL\nelse\n  echo \"Db link lasciato.\"\nfi"
+                ? "echo\nask \"Elimino il db link pubblico " + dblink + " (contiene la password dell'utente sul sorgente)? [s/N]\"\nif [ \"$r\" = \"s\" ]; then\nsqlplus -s / as sysdba <<SQL\nset feedback on\ndrop public database link " + dblink + ";\nSQL\nelse\n  echo \"Db link lasciato.\"\nfi"
                 : "");
             if (srcDir) emit(kit, vs, "95_rimuovi_src.sh", true, "95_rimuovi.sh");
             emit(kit, vt, "95_rimuovi_tgt.sh", true, "95_rimuovi.sh");
@@ -406,8 +408,8 @@ public final class Generator {
         l.append("| 15 | SORGENTE e TARGET | 64_hash_src.sql / 64_hash_tgt.sql | hash dei dati di ogni tabella (piu' lento) |\n");
         l.append("| 16 | ovunque | 65_confronta_profondo.sh | confronto di struttura e hash (servono i 4 file .txt prodotti sopra) |\n");
         if (srcDir) l.append("| 17 | SORGENTE e TARGET | 90_pulizia_src.sh / 90_pulizia_tgt.sh | a fine lavoro: cancella i DDL con gli hash delle password e, se vuoi, i dump (con conferma) |\n");
-        if (srcDir) l.append("| 18 | SORGENTE e TARGET | 95_rimuovi_src.sh / 95_rimuovi_tgt.sh | pulizia finale: file del job, cartella del dump (solo se creata dal toolkit e vuota) e directory object, tutto con conferma |\n");
-        else l.append("| 18 | TARGET | 95_rimuovi_tgt.sh | pulizia finale: log dell'import, cartella (solo se creata dal toolkit e vuota), directory object e db link pubblico, tutto con conferma |\n");
+        if (srcDir) l.append("| 18 | SORGENTE e TARGET | 95_rimuovi_src.sh / 95_rimuovi_tgt.sh | pulizia finale: file del job, cartella del dump (solo se creata dal toolkit e vuota) e directory object. A mano chiede conferma; la sequenza autonoma la lancia da sola a fine lavoro se e' andato tutto bene (PULIZIA_AUTO) |\n");
+        else l.append("| 18 | TARGET | 95_rimuovi_tgt.sh | pulizia finale: log dell'import, cartella (solo se creata dal toolkit e vuota), directory object e db link pubblico. A mano chiede conferma; la sequenza autonoma la lancia da sola a fine lavoro se e' andato tutto bene (PULIZIA_AUTO) |\n");
         l.append("\nIl programma confronta anche gli oggetti invalidi (invalidi_src.txt / invalidi_tgt.txt, scritti da 60 e 61): solo quelli invalidi sul target e validi sul sorgente sono da controllare.\n\n");
         l.append("L'ordine della tabella e' quello consigliato: i numeri nei nomi dei file servono solo a riconoscerli. Il post-import (70) va fatto PRIMA delle verifiche, cosi' gli invalidi sono quelli veri.\n");
         l.append("Dopo l'import: test funzionale col referente, poi backup RMAN del target. Il rollback e' nel brogliaccio (sezione 7).\n");

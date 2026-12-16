@@ -121,6 +121,7 @@ final class Gui {
             new Def("TABLE_EXISTS_ACTION", "Se la tabella esiste gia' sul target", "skip = la salta (non tocca niente); append = aggiunge le righe; truncate = svuota e ricarica; replace = la ricrea.", "skip", "skip", "append", "truncate", "replace"),
             new Def("INCLUDE_DDL", "Utenti, ruoli, profili e grant", "yes = ricrea sul target gli utenti (con password e quote), i ruoli custom, i profili e i grant, anche quelli ricevuti su oggetti di altri schemi. Consigliato.", "yes", "yes", "no"),
             new Def("ROLES_SCOPE", "Quali ruoli portare", "utenti = i ruoli assegnati agli utenti degli schemi (e i ruoli contenuti); oggetti = anche i ruoli con grant sugli oggetti degli schemi; tutti = tutti i ruoli custom.", "utenti", "utenti", "oggetti", "tutti"),
+            new Def("PULIZIA_AUTO", "Pulizia automatica a fine lavoro", "yes = con \"Esegui in autonomia sul server\", se l'import finisce senza errori il programma toglie da solo i file del job (dump, DDL con le password), la cartella e il directory object creati dal toolkit e il db link; i log di Data Pump restano nel kit. no = non tocca niente (pulizia a mano da Altro).", "yes", "yes", "no"),
             new Def("INCLUDE_EXTRA", "Ruoli, profili e db link (con dump)", "Solo col metodo dump: esporta e importa anche questi oggetti a livello di database.", "yes", "yes", "no"),
             new Def("REMAP_SCHEMA", "Rinomina schemi", "VECCHIO:NUOVO, separati da virgola. Vuoto = stessi nomi.", ""),
             new Def("REMAP_TABLESPACE", "Rinomina tablespace", "VECCHIO:NUOVO, separati da virgola. Vuoto = stessi nomi.", ""),
@@ -1922,7 +1923,7 @@ final class Gui {
             }
             String conf = "s";
             if (confirmSteps) {
-                int c = choose("Nella selezione ci sono passi che di solito chiedono conferma (DDL di profili/ruoli/utenti, grant, import extra).\nIn autonomia non c'e' nessuno che risponde: li applico?", "Applica", "Salta questi passi", "Annulla");
+                int c = choose("Nella selezione ci sono passi che di solito chiedono conferma (DDL di profili/ruoli/utenti, grant, import extra).\nLavorando in autonomia non posso chiederti conferma a ogni passo: li applico tutti, oppure li salto?", "Applica", "Salta questi passi", "Annulla");
                 if (c == 2 || c < 0) return;
                 conf = c == 0 ? "s" : "n";
             }

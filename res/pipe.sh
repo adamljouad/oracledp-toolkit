@@ -113,7 +113,7 @@ esac
 
 # ---- esecuzione (processo staccato)
 THOST="$1"; SSHU="$2"; CONF="$3"; ONERR="$4"; shift 4
-BAD=" "; NBAD=0
+BAD=" "; NBAD=0; NWARN=0
 CUR=""
 trap '[ -n "$CUR" ] && set_st "$CUR" "interrotto"; echo "[sequenza interrotta]" >> "$LOG"; echo 143 > "$DONE"; exit 143' TERM INT HUP
 unset DPKIT_PW
@@ -156,10 +156,35 @@ for it in "$@"; do
     echo "[il passo $step e' terminato con codice $rc: sequenza interrotta]" >> "$LOG"
     CUR=""; echo "$rc" > "$DONE"; exit "$rc"
   fi
-  if [ -n "$n" ]; then set_st "$step" "CON $n errori"; echo "---- esito $step: CON $n errori in ${DUR}s ----" >> "$LOG"
+  if [ -n "$n" ]; then NWARN=$((NWARN + 1)); set_st "$step" "CON $n errori"; echo "---- esito $step: CON $n errori in ${DUR}s ----" >> "$LOG"
   else set_st "$step" "OK"; echo "---- esito $step: OK in ${DUR}s ----" >> "$LOG"; fi
   CUR=""
 done
+# pulizia automatica: solo se l'import e' nella sequenza ed e' finito senza errori ne' avvisi, e nessun altro passo e' fallito.
+# I passi 95 decidono da soli cosa togliere (PULIZIA_AUTO, cartella creata dal toolkit); un errore qui non e' mai bloccante.
+case " $* " in *":50_import.sh "*) IMPORTATO=1 ;; *) IMPORTATO=0 ;; esac
+case " $* " in *":95_rimuovi_"*) IMPORTATO=0 ;; esac   # se la pulizia e' gia' nella sequenza non la ripeto
+if [ "$IMPORTATO" = 1 ] && [ "$NBAD" -eq 0 ] && [ "$NWARN" -eq 0 ]; then
+  for it in "SRC:95_rimuovi_src.sh" "TGT:95_rimuovi_tgt.sh"; do
+    side="${it%%:*}"; step="${it#*:}"
+    if [ "$side" = "SRC" ]; then [ -f "./$step" ] || continue
+    else ssh -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=15 "$SSHU@$THOST" "test -f '$KIT'/$step" 2>/dev/null || continue; fi
+    CUR="$step"; set_st "$step" "in corso..."; T0=$SECONDS
+    echo "==== PULIZIA AUTOMATICA $step ($side) $(date '+%H:%M:%S') ====" >> "$LOG"
+    OUT="$(mktemp ./.out.XXXXXXXX)"
+    if [ "$side" = "SRC" ]; then
+      printf '%s\n' "$PIPE_PSRC" | DPKIT_AUTO=1 bash ./_pw.sh _run_src.sh "$step" > "$OUT" 2>&1; rc=$?
+    else
+      printf '%s\n' "$PIPE_PTGT" | ssh -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=15 "$SSHU@$THOST" "DPKIT_AUTO=1 bash '$KIT'/_pw.sh _run_tgt.sh '$step'" > "$OUT" 2>&1; rc=$?
+    fi
+    cat "$OUT" >> "$LOG"; rm -f "$OUT"; DUR=$((SECONDS - T0))
+    if [ "$rc" -eq 0 ]; then set_st "$step" "OK"; echo "---- esito $step: OK in ${DUR}s ----" >> "$LOG"
+    else set_st "$step" "ERRORE $rc"; echo "---- esito $step: ERRORE $rc in ${DUR}s (pulizia non riuscita: non blocca il lavoro, puoi rifarla da Altro > Pulizia a fine lavoro) ----" >> "$LOG"; fi
+    CUR=""
+  done
+elif [ "$IMPORTATO" = 1 ]; then
+  echo "[pulizia automatica non eseguita: ci sono passi in errore o con avvisi. I file restano sul server per i controlli: quando e' tutto a posto usa Altro > Pulizia a fine lavoro]" >> "$LOG"
+fi
 if [ "$NBAD" -gt 0 ]; then
   echo "[sequenza finita $(date '+%d/%m/%Y %H:%M:%S'): $NBAD passi in errore o saltati]" >> "$LOG"; echo 1 > "$DONE"
 else
